@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
+import android.widget.FrameLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 
@@ -22,6 +23,10 @@ public class MainActivity extends AppCompatActivity {
     List<User> users = new ArrayList<>();
     UserListAdapter userListAdapter;
 
+    // Переменные для панели пользователя
+    FrameLayout UserPanel;
+    TextView NameTextView, StateTextView, AgeTextView;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -30,19 +35,45 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void Init() {
+        // Инициализация панели
+        UserPanel = findViewById(R.id.userPanel);
+        NameTextView = findViewById(R.id.NameTextView);
+        StateTextView = findViewById(R.id.StateTextView);
+        AgeTextView = findViewById(R.id.AgeTextView);
+
+        // Инициализация списка
         listView = findViewById(R.id.listView);
         context = this;
         layoutInflater = LayoutInflater.from(context);
 
-        // наполняем список данными
-        users.add(new User("Иван Иванов", "Онлайн", 25));
-        users.add(new User("Пётр Петров", "Оффлайн", 30));
-        users.add(new User("Анна Сидорова", "Онлайн", 22));
-        users.add(new User("Мария Кузнецова", "Не беспокоить", 28));
-        users.add(new User("Алексей Смирнов", "Оффлайн", 35));
+        // Добавляем тестовые данные
+        users.add(new User("Иван", "Я усталь", 19));
+        users.add(new User("Петр", "Работаю", 25));
+        users.add(new User("Анна", "Сплю", 21));
 
         userListAdapter = new UserListAdapter();
         listView.setAdapter(userListAdapter);
+    }
+
+    // Метод для кнопки "Назад"
+    public void BackToList(View view) {
+        UserVisibility(false);
+    }
+
+    // Управление видимостью панели
+    private void UserVisibility(boolean visible) {
+        if (visible) {
+            UserPanel.setVisibility(View.VISIBLE);
+        } else {
+            UserPanel.setVisibility(View.GONE);
+        }
+    }
+
+    // Заполнение панели данными пользователя
+    private void InitPanel(User item) {
+        NameTextView.setText(item.getName());
+        StateTextView.setText(item.getState());
+        AgeTextView.setText(String.valueOf(item.getAge()));
     }
 
     private class UserListAdapter extends BaseAdapter {
@@ -63,7 +94,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         @Override
-        public View getView(int position, View currentView, ViewGroup parent) {
+        public View getView(final int position, View currentView, ViewGroup parent) {
             User currentUser = getItem(position);
 
             currentView = layoutInflater.inflate(R.layout.item_user, parent, false);
@@ -73,6 +104,15 @@ public class MainActivity extends AppCompatActivity {
 
             nameView.setText(currentUser.getName());
             stateView.setText(currentUser.getState());
+
+            // Обработка клика по пользователю
+            currentView.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    InitPanel(getItem(position));
+                    UserVisibility(true);
+                }
+            });
 
             return currentView;
         }
