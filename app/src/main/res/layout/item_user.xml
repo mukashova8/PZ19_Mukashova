@@ -15,7 +15,6 @@
             android:layout_width="75dp"
             android:layout_height="75dp">
 
-            <!-- Кружок статуса -->
             <FrameLayout
                 android:id="@+id/StateRound"
                 android:layout_gravity="bottom|right"

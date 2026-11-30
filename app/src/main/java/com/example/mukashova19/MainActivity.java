@@ -1,6 +1,8 @@
 package com.example.mukashova19;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,39 +11,40 @@ import android.widget.BaseAdapter;
 import android.widget.FrameLayout;
 import android.widget.ListView;
 import android.widget.TextView;
-import android.annotation.SuppressLint;
+
 import androidx.appcompat.app.AppCompatActivity;
-import java.util.ArrayList;
+
 import java.util.List;
-import android.content.Intent;
 
 public class MainActivity extends AppCompatActivity {
 
     ListView listView;
     Context context;
     LayoutInflater layoutInflater;
-    List<User> users = new ArrayList<>();
     static UserListAdapter userListAdapter;
+    int positionActiveUser; // Позиция активного пользователя для кнопки редактирования
 
-    // Переменные для панели пользователя
+    // Переменные панели пользователя (сделаны static для доступа из UserActivity)
     FrameLayout UserPanel;
-    TextView NameTextView, StateTextView, AgeTextView;
+    static TextView NameTextView, StateTextView, AgeTextView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        new UserStaticInfo(); // Инициализируем статический список
+
+        new UserStaticInfo(); // Инициализация статического списка пользователей
         Init();
     }
 
-
     private void Init() {
+        // Панель
         UserPanel = findViewById(R.id.userPanel);
         NameTextView = findViewById(R.id.NameTextView);
         StateTextView = findViewById(R.id.StateTextView);
         AgeTextView = findViewById(R.id.AgeTextView);
 
+        // Список
         listView = findViewById(R.id.listView);
         context = this;
         layoutInflater = LayoutInflater.from(context);
@@ -50,14 +53,24 @@ public class MainActivity extends AppCompatActivity {
         listView.setAdapter(userListAdapter);
     }
 
-    // Метод для кнопки "Назад"
-    public static void UpdateList() {
-        if (userListAdapter != null) {
-            userListAdapter.notifyDataSetChanged();
-        }
+    // ================= СЛУШАТЕЛИ КНОПОК =================
+
+    public void BackToList(View view) {
+        UserVisibility(false);
     }
 
-    // Управление видимостью панели
+    public void EditUser(View view) {
+        GoToUserProfile(positionActiveUser);
+    }
+
+    private void GoToUserProfile(int position) {
+        Intent intent = new Intent(MainActivity.this, UserActivity.class);
+        intent.putExtra("user_position", position);
+        startActivity(intent);
+    }
+
+    // ================= ЛОГИКА ПАНЕЛИ =================
+
     private void UserVisibility(boolean visible) {
         if (visible) {
             UserPanel.setVisibility(View.VISIBLE);
@@ -66,12 +79,21 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // Заполнение панели данными пользователя
-    private void InitPanel(User item) {
+    private static void InitPanel(User item) {
         NameTextView.setText(item.getName());
         StateTextView.setText(item.getState());
         AgeTextView.setText(String.valueOf(item.getAge()));
     }
+
+    // Обновление списка и панели (вызывается из UserActivity)
+    public static void UpdateListAndUserPanel(User user) {
+        if (userListAdapter != null) {
+            userListAdapter.notifyDataSetChanged();
+        }
+        InitPanel(user);
+    }
+
+    // ================= АДАПТЕР =================
 
     private class UserListAdapter extends BaseAdapter {
 
@@ -90,10 +112,11 @@ public class MainActivity extends AppCompatActivity {
             return position;
         }
 
-        @Override
         @SuppressLint("ViewHolder")
+        @Override
         public View getView(final int position, View currentView, ViewGroup parent) {
             User currentUser = getItem(position);
+
             currentView = layoutInflater.inflate(R.layout.item_user, parent, false);
 
             TextView nameView = currentView.findViewById(R.id.NameTextView);
@@ -103,7 +126,7 @@ public class MainActivity extends AppCompatActivity {
             nameView.setText(currentUser.getName());
             stateView.setText(currentUser.getState());
 
-            // Устанавливаем фон кружочка в зависимости от статуса
+            // Установка кружочка статуса
             switch (currentUser.getStateSignal()) {
                 case 0:
                     stateRound.setBackgroundResource(R.drawable.back_offline);
@@ -116,16 +139,13 @@ public class MainActivity extends AppCompatActivity {
                     break;
             }
 
+            // Обработка клика по элементу списка
             currentView.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
-                    InitPanel(getItem(position)); // Это для панели в MainActivity
+                    positionActiveUser = position; // Запоминаем позицию для редактирования
+                    InitPanel(getItem(position));
                     UserVisibility(true);
-
-                    // ПЕРЕХОД НА UserActivity
-                    Intent intent = new Intent(MainActivity.this, UserActivity.class);
-                    intent.putExtra("user_position", position); // Передаем позицию
-                    startActivity(intent);
                 }
             });
 

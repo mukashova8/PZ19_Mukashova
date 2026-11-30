@@ -3,6 +3,7 @@ package com.example.mukashova19;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
+
 import androidx.appcompat.app.AppCompatActivity;
 
 public class UserActivity extends AppCompatActivity {
@@ -38,25 +39,31 @@ public class UserActivity extends AppCompatActivity {
         }
     }
 
-    // Кнопка Назад
+    // Нажатие на кнопку "Назад"
     public void Back(View view) {
         finish();
     }
 
-    // Кнопка Сохранить
+    // Нажатие на кнопку "Сохранить"
     public void Save(View view) {
         if (activeUser != null) {
+            // Меняем имя и статус
             activeUser.setName(NameTextView.getText().toString());
             activeUser.setState(StateTextView.getText().toString());
-            // Возраст тоже можно обновить, если хочешь:
+
+            // Безопасно меняем возраст
+            String ageStr = AgeTextView.getText().toString();
             try {
-                activeUser.setAge(Integer.parseInt(AgeTextView.getText().toString()));
-            }
-            catch (NumberFormatException e) {
-                // Игнорируем, если поле пустое
+                activeUser.setAge(Integer.parseInt(ageStr));
+            } catch (NumberFormatException e) {
+                // Если ввели не число, оставляем старый возраст
             }
         }
-        MainActivity.UpdateList(); // Обновляем список в MainActivity
-        finish(); // Закрываем экран
+
+        // Обновляем список и панель в MainActivity
+        MainActivity.UpdateListAndUserPanel(activeUser);
+
+        // Закрываем экран
+        finish();
     }
 }
