@@ -59,18 +59,22 @@
                     android:layout_marginTop="100dp"
                     android:orientation="vertical">
 
+                    <!-- Применили стили -->
                     <TextView
                         android:id="@+id/NameTextView"
+                        style="@style/NameText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
 
                     <TextView
                         android:id="@+id/StateTextView"
+                        style="@style/StateText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
 
                     <TextView
                         android:id="@+id/AgeTextView"
+                        style="@style/BaseContainer"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
                 </LinearLayout>

@@ -6,4 +6,19 @@
     </style>
 
     <style name="Theme.Mukashova19" parent="Base.Theme.Mukashova19"/>
+    <style name="BaseContainer">
+        <item name="android:layout_margin">5dp</item>
+    </style>
+
+    <!-- Стиль для имени -->
+    <style name="NameText" parent="BaseContainer">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textColor">@android:color/black</item>
+    </style>
+
+    <!-- Стиль для статуса -->
+    <style name="StateText" parent="BaseContainer">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@android:color/black</item>
+    </style>
 </resources>

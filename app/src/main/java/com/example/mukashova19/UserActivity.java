@@ -24,7 +24,6 @@ public class UserActivity extends AppCompatActivity {
         StateTextView = findViewById(R.id.StateTextView);
         AgeTextView = findViewById(R.id.AgeTextView);
 
-        // Получаем позицию пользователя, переданную из MainActivity
         int position = getIntent().getIntExtra("user_position", -1);
         if (position != -1) {
             activeUser = UserStaticInfo.users.get(position);
@@ -39,31 +38,21 @@ public class UserActivity extends AppCompatActivity {
         }
     }
 
-    // Нажатие на кнопку "Назад"
     public void Back(View view) {
         finish();
     }
 
-    // Нажатие на кнопку "Сохранить"
     public void Save(View view) {
         if (activeUser != null) {
-            // Меняем имя и статус
             activeUser.setName(NameTextView.getText().toString());
             activeUser.setState(StateTextView.getText().toString());
 
-            // Безопасно меняем возраст
-            String ageStr = AgeTextView.getText().toString();
-            try {
-                activeUser.setAge(Integer.parseInt(ageStr));
-            } catch (NumberFormatException e) {
-                // Если ввели не число, оставляем старый возраст
-            }
+            String age = AgeTextView.getText().toString();
+            // Используем наш новый класс Transform
+            activeUser.setAge(Transform.parseIntOrDefault(age, activeUser.getAge()));
         }
 
-        // Обновляем список и панель в MainActivity
         MainActivity.UpdateListAndUserPanel(activeUser);
-
-        // Закрываем экран
         finish();
     }
 }
