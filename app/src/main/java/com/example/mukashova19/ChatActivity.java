@@ -26,6 +26,7 @@ import java.util.List;
 public class ChatActivity extends AppCompatActivity {
 
     private String chatName;
+    private String myId;
     private List<Message> messages;
     private ArrayAdapter<Message> adapter;
     private DatabaseReference chatRef;
@@ -35,12 +36,15 @@ public class ChatActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chat);
 
-        // Получаем имя собеседника
+
         chatName = getIntent().getStringExtra("chat_name");
         if (chatName == null) {
             finish();
             return;
         }
+
+
+        myId = UserStaticInfo.profileId != null ? UserStaticInfo.profileId : "unknown";
 
         TextView title = findViewById(R.id.chatTitle);
         title.setText("Чат с " + chatName);
@@ -51,7 +55,7 @@ public class ChatActivity extends AppCompatActivity {
 
         messages = new ArrayList<>();
 
-        // Настраиваем адаптер для списка
+
         adapter = new ArrayAdapter<Message>(this, R.layout.item_message, messages) {
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
@@ -72,10 +76,12 @@ public class ChatActivity extends AppCompatActivity {
         };
         listView.setAdapter(adapter);
 
-        // Ссылка на сообщения ЭТОГО чата в базе (например, Messages/Иван)
-        chatRef = FirebaseDatabase.getInstance().getReference(MessageStore.USERS_MESSAGES).child(chatName);
 
-        // Слушатель Firebase: автоматически обновляет список при изменении базы
+        chatRef = FirebaseDatabase.getInstance().getReference(MessageStore.USERS_MESSAGES)
+                .child(myId)
+                .child(chatName);
+
+
         chatRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -87,7 +93,9 @@ public class ChatActivity extends AppCompatActivity {
                     }
                 }
                 adapter.notifyDataSetChanged();
-                listView.setSelection(messages.size() - 1); // Скролл вниз
+                if (messages.size() > 0) {
+                    listView.setSelection(messages.size() - 1); // Скролл вниз
+                }
             }
 
             @Override
@@ -96,18 +104,15 @@ public class ChatActivity extends AppCompatActivity {
             }
         });
 
-        // Обработка ДОЛГОГО НАЖАТИЯ (для пересылки)
         listView.setOnItemLongClickListener((parent, view, position, id) -> {
             Message selectedMessage = messages.get(position);
             showForwardDialog(selectedMessage);
             return true;
         });
 
-        // Отправка нового сообщения в Firebase
         sendBtn.setOnClickListener(v -> {
             String text = input.getText().toString().trim();
             if (!text.isEmpty()) {
-                // Создаем сообщение и отправляем в Firebase (ключ генерируется автоматически)
                 Message newMessage = new Message(text, false);
                 chatRef.push().setValue(newMessage);
                 input.setText("");
@@ -115,9 +120,9 @@ public class ChatActivity extends AppCompatActivity {
         });
     }
 
-    // Диалог пересылки
+
     private void showForwardDialog(Message sourceMessage) {
-        // Берем всех пользователей из общего списка
+
         int size = UserStaticInfo.users.size();
         String[] chatNames = new String[size];
         for (int i = 0; i < size; i++) {
@@ -129,12 +134,14 @@ public class ChatActivity extends AppCompatActivity {
                 .setItems(chatNames, (dialog, which) -> {
                     String targetChat = chatNames[which];
 
-                    // Создаем копию с пометкой пересланного
+
                     Message forwardedCopy = new Message(sourceMessage.getText(), true, chatName);
 
-                    // Отправляем копию в чат получателя в Firebase
+
                     FirebaseDatabase.getInstance().getReference(MessageStore.USERS_MESSAGES)
-                            .child(targetChat).push().setValue(forwardedCopy);
+                            .child(myId)
+                            .child(targetChat)
+                            .push().setValue(forwardedCopy);
 
                     Toast.makeText(this, "Переслано пользователю: " + targetChat, Toast.LENGTH_SHORT).show();
                 })

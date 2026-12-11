@@ -5,7 +5,7 @@ public class Message {
     private boolean forwarded;
     private String senderName;
 
-    // Пустой конструктор ОБЯЗАТЕЛЕН для Firebase
+
     public Message() {
     }
 

@@ -14,25 +14,22 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-<<<<<<< HEAD
-=======
 import java.util.List;
 
->>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
 public class MainActivity extends AppCompatActivity {
 
     ListView listView;
     Context context;
     LayoutInflater layoutInflater;
     static UserListAdapter userListAdapter;
-    int positionActiveUser; // Позиция активного пользователя для кнопки редактирования
+    int positionActiveUser;
 
-    // Переменные панели пользователя (сделаны static для доступа из UserActivity)
-<<<<<<< HEAD
+
+
     static FrameLayout UserPanel;
-=======
-    FrameLayout UserPanel;
->>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
+
+
+
     static TextView NameTextView, StateTextView, AgeTextView;
 
     @Override
@@ -40,7 +37,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        new UserStaticInfo(); // Инициализация статического списка пользователей
+        new UserStaticInfo();
         Init();
     }
 
@@ -60,7 +57,7 @@ public class MainActivity extends AppCompatActivity {
         listView.setAdapter(userListAdapter);
     }
 
-    // ================= СЛУШАТЕЛИ КНОПОК =================
+
 
     public void BackToList(View view) {
         UserVisibility(false);
@@ -76,7 +73,7 @@ public class MainActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
-    // ================= ЛОГИКА ПАНЕЛИ =================
+
 
     private void UserVisibility(boolean visible) {
         if (visible) {
@@ -87,20 +84,19 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private static void InitPanel(User item) {
-<<<<<<< HEAD
         if (NameTextView != null && item != null) {
             NameTextView.setText(item.getName());
             StateTextView.setText(item.getState());
             AgeTextView.setText(String.valueOf(item.getAge()));
         }
-=======
+
         NameTextView.setText(item.getName());
         StateTextView.setText(item.getState());
         AgeTextView.setText(String.valueOf(item.getAge()));
->>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
+
     }
 
-    // Обновление списка и панели (вызывается из UserActivity)
+
     public static void UpdateListAndUserPanel(User user) {
         if (userListAdapter != null) {
             userListAdapter.notifyDataSetChanged();
@@ -139,7 +135,7 @@ public class MainActivity extends AppCompatActivity {
             nameView.setText(currentUser.getName());
             stateView.setText(currentUser.getState());
 
-            // Установка кружочка статуса
+
             switch (currentUser.getStateSignal()) {
                 case 0:
                     stateRound.setBackgroundResource(R.drawable.back_offline);
@@ -152,35 +148,31 @@ public class MainActivity extends AppCompatActivity {
                     break;
             }
 
-<<<<<<< HEAD
-            // Обработка короткого клика по элементу списка (открытие панели)
-=======
-            // Обработка клика по элементу списка
->>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
+
+
             currentView.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
-                    positionActiveUser = position; // Запоминаем позицию для редактирования
+                    positionActiveUser = position;
                     InitPanel(getItem(position));
                     UserVisibility(true);
                 }
             });
 
-<<<<<<< HEAD
-            // Обработка ДЛИННОГО КЛИКА по пользователю (вход в чат)
+
+
             currentView.setOnLongClickListener(new View.OnLongClickListener() {
                 @Override
                 public boolean onLongClick(View view) {
-                    // Переходим в ChatActivity, передавая имя пользователя
+
                     Intent intent = new Intent(MainActivity.this, ChatActivity.class);
                     intent.putExtra("chat_name", currentUser.getName());
                     startActivity(intent);
-                    return true; // Возвращаем true, чтобы обычный клик не сработал
+                    return true;
                 }
             });
 
-=======
->>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
+
             return currentView;
         }
     }

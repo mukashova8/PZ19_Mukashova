@@ -30,13 +30,7 @@ public class SignActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_sign);
         Init();
-<<<<<<< HEAD
 
-        // ЗАКОММЕНТИРОВАНО: Теперь приложение не будет входить автоматически
-        // CheckSignInfo();
-=======
-        CheckSignInfo();
->>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
     }
 
     private void Init() {
@@ -64,6 +58,7 @@ public class SignActivity extends AppCompatActivity {
         NewStateTextView = findViewById(R.id.NewStateTextView);
     }
 
+
     private void CheckSignInfo() {
         SharedPreferences sp = getSharedPreferences(Transform.APP_PREFERENCES, Context.MODE_PRIVATE);
         String login = sp.getString(Transform.LOGIN, "");
@@ -73,7 +68,7 @@ public class SignActivity extends AppCompatActivity {
         PasswordTextView.setText(password);
 
         if (!login.isEmpty() && !password.isEmpty()) {
-            SignIn(); // Вызов без параметров
+            SignIn();
         }
     }
 
@@ -86,7 +81,6 @@ public class SignActivity extends AppCompatActivity {
         return NoNullText;
     }
 
-    // Обработчик кнопки вызывает метод без параметров
     public void SignIn(View view) {
         SignIn();
     }
@@ -135,7 +129,6 @@ public class SignActivity extends AppCompatActivity {
     private void CantSignIn() {
         Toast.makeText(this, "Неверный логин или пароль", Toast.LENGTH_SHORT).show();
     }
-
 
     private String getNewLogin() { return NewLoginTextView.getText().toString().trim(); }
     private String getNewPassword() { return NewPasswordTextView.getText().toString().trim(); }
