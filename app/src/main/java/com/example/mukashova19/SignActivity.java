@@ -30,9 +30,13 @@ public class SignActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_sign);
         Init();
+<<<<<<< HEAD
 
         // ЗАКОММЕНТИРОВАНО: Теперь приложение не будет входить автоматически
         // CheckSignInfo();
+=======
+        CheckSignInfo();
+>>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
     }
 
     private void Init() {

@@ -14,6 +14,11 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+<<<<<<< HEAD
+=======
+import java.util.List;
+
+>>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
 public class MainActivity extends AppCompatActivity {
 
     ListView listView;
@@ -23,7 +28,11 @@ public class MainActivity extends AppCompatActivity {
     int positionActiveUser; // Позиция активного пользователя для кнопки редактирования
 
     // Переменные панели пользователя (сделаны static для доступа из UserActivity)
+<<<<<<< HEAD
     static FrameLayout UserPanel;
+=======
+    FrameLayout UserPanel;
+>>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
     static TextView NameTextView, StateTextView, AgeTextView;
 
     @Override
@@ -78,11 +87,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private static void InitPanel(User item) {
+<<<<<<< HEAD
         if (NameTextView != null && item != null) {
             NameTextView.setText(item.getName());
             StateTextView.setText(item.getState());
             AgeTextView.setText(String.valueOf(item.getAge()));
         }
+=======
+        NameTextView.setText(item.getName());
+        StateTextView.setText(item.getState());
+        AgeTextView.setText(String.valueOf(item.getAge()));
+>>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
     }
 
     // Обновление списка и панели (вызывается из UserActivity)
@@ -137,7 +152,11 @@ public class MainActivity extends AppCompatActivity {
                     break;
             }
 
+<<<<<<< HEAD
             // Обработка короткого клика по элементу списка (открытие панели)
+=======
+            // Обработка клика по элементу списка
+>>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
             currentView.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
@@ -147,6 +166,7 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
 
+<<<<<<< HEAD
             // Обработка ДЛИННОГО КЛИКА по пользователю (вход в чат)
             currentView.setOnLongClickListener(new View.OnLongClickListener() {
                 @Override
@@ -159,6 +179,8 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
 
+=======
+>>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
             return currentView;
         }
     }

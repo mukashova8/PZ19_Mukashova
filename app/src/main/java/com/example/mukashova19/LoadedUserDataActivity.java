@@ -1,10 +1,15 @@
 package com.example.mukashova19;
 
+<<<<<<< HEAD
 import android.content.Intent;
 import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+=======
+import android.media.MediaPlayer;
+import android.os.Bundle;
+>>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -17,6 +22,7 @@ public class LoadedUserDataActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_loaded_user_data);
         Init();
+<<<<<<< HEAD
 
         // Запускаем таймер на 2.5 секунды (2500 мс)
         new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
@@ -28,6 +34,8 @@ public class LoadedUserDataActivity extends AppCompatActivity {
                 finish(); // Закрываем экран загрузки, чтобы нельзя было вернуться назад
             }
         }, 2500);
+=======
+>>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
     }
 
     private void Init() {

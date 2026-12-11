@@ -11,17 +11,26 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Mukashova19">
+<<<<<<< HEAD
 
+=======
+>>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize"></activity>
+<<<<<<< HEAD
 
+=======
+>>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
         <activity
             android:name=".UserActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+<<<<<<< HEAD
 
+=======
+>>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
         <activity
             android:name=".SignActivity"
             android:exported="true"
@@ -36,6 +45,7 @@
             android:name=".LoadedUserDataActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+<<<<<<< HEAD
 
         <!-- НОВЫЙ ЭКРАН ЧАТА -->
         <activity
@@ -43,6 +53,8 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+=======
+>>>>>>> c4bd580e14dfc65d2deafb784a77ce33482a0c05
     </application>
 
 </manifest>
