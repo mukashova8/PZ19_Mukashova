@@ -12,9 +12,14 @@ import android.widget.FrameLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-import java.util.List;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -24,12 +29,7 @@ public class MainActivity extends AppCompatActivity {
     static UserListAdapter userListAdapter;
     int positionActiveUser;
 
-
-
     static FrameLayout UserPanel;
-
-
-
     static TextView NameTextView, StateTextView, AgeTextView;
 
     @Override
@@ -37,18 +37,21 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        new UserStaticInfo();
         Init();
+
+        // 1. Добавляем тестовых пользователей
+        new UserStaticInfo();
+
+        // 2. Загружаем реальных пользователей из Firebase
+        LoadUsersFromFirebase();
     }
 
     private void Init() {
-        // Панель
         UserPanel = findViewById(R.id.userPanel);
         NameTextView = findViewById(R.id.NameTextView);
         StateTextView = findViewById(R.id.StateTextView);
         AgeTextView = findViewById(R.id.AgeTextView);
 
-        // Список
         listView = findViewById(R.id.listView);
         context = this;
         layoutInflater = LayoutInflater.from(context);
@@ -57,7 +60,57 @@ public class MainActivity extends AppCompatActivity {
         listView.setAdapter(userListAdapter);
     }
 
+    // Загрузка реальных пользователей из Firebase
+    private void LoadUsersFromFirebase() {
+        DatabaseReference usersRef = FirebaseDatabase.getInstance().getReference(UserStaticInfo.USERS_PROFILE_INFO);
+        usersRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                UserStaticInfo.users.clear();
 
+                // Заново добавляем тестовых пользователей
+                UserStaticInfo.users.add(new User("Иван", "Я усталь", 19, 0));
+                UserStaticInfo.users.add(new User("Петр", "Работаю", 25, 1));
+                UserStaticInfo.users.add(new User("Анна", "Сплю", 21, 2));
+                UserStaticInfo.users.add(new User("Мария", "Учись", 22, 1));
+
+                // Проходимся по всем пользователям из базы
+                for (DataSnapshot postSnapshot : snapshot.getChildren()) {
+                    String userId = postSnapshot.getKey(); // Получаем ID профиля из базы
+                    String name = postSnapshot.child(UserStaticInfo.NAME).getValue(String.class);
+                    String state = postSnapshot.child(UserStaticInfo.STATE).getValue(String.class);
+                    Integer age = postSnapshot.child(UserStaticInfo.AGE).getValue(Integer.class);
+
+                    // ФИЛЬТР: Если ID этого профиля совпадает с моим, пропускаем его (не показываем себя)
+                    if (UserStaticInfo.profileId != null && UserStaticInfo.profileId.equals(userId)) {
+                        continue;
+                    }
+
+                    if (name != null) {
+                        boolean isExist = false;
+                        // Проверка на дубликаты с тестовыми пользователями
+                        for (User u : UserStaticInfo.users) {
+                            if (u.getName().equals(name)) {
+                                isExist = true;
+                                break;
+                            }
+                        }
+
+                        if (!isExist) {
+                            UserStaticInfo.users.add(new User(name, state != null ? state : "Нет статуса", age != null ? age : 0, 1));
+                        }
+                    }
+                }
+
+                if (userListAdapter != null) {
+                    userListAdapter.notifyDataSetChanged();
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) { }
+        });
+    }
 
     public void BackToList(View view) {
         UserVisibility(false);
@@ -73,8 +126,6 @@ public class MainActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
-
-
     private void UserVisibility(boolean visible) {
         if (visible) {
             UserPanel.setVisibility(View.VISIBLE);
@@ -89,13 +140,7 @@ public class MainActivity extends AppCompatActivity {
             StateTextView.setText(item.getState());
             AgeTextView.setText(String.valueOf(item.getAge()));
         }
-
-        NameTextView.setText(item.getName());
-        StateTextView.setText(item.getState());
-        AgeTextView.setText(String.valueOf(item.getAge()));
-
     }
-
 
     public static void UpdateListAndUserPanel(User user) {
         if (userListAdapter != null) {
@@ -135,21 +180,13 @@ public class MainActivity extends AppCompatActivity {
             nameView.setText(currentUser.getName());
             stateView.setText(currentUser.getState());
 
-
             switch (currentUser.getStateSignal()) {
-                case 0:
-                    stateRound.setBackgroundResource(R.drawable.back_offline);
-                    break;
-                case 1:
-                    stateRound.setBackgroundResource(R.drawable.back_online);
-                    break;
-                case 2:
-                    stateRound.setBackgroundResource(R.drawable.back_departed);
-                    break;
+                case 0: stateRound.setBackgroundResource(R.drawable.back_offline); break;
+                case 1: stateRound.setBackgroundResource(R.drawable.back_online); break;
+                case 2: stateRound.setBackgroundResource(R.drawable.back_departed); break;
             }
 
-
-
+            // Короткий клик
             currentView.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
@@ -159,19 +196,16 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
 
-
-
+            // Длинный клик
             currentView.setOnLongClickListener(new View.OnLongClickListener() {
                 @Override
                 public boolean onLongClick(View view) {
-
                     Intent intent = new Intent(MainActivity.this, ChatActivity.class);
                     intent.putExtra("chat_name", currentUser.getName());
                     startActivity(intent);
                     return true;
                 }
             });
-
 
             return currentView;
         }

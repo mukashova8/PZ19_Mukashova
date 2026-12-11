@@ -31,9 +31,12 @@ public class SignActivity extends AppCompatActivity {
         setContentView(R.layout.activity_sign);
         Init();
 
+        // АВТОВХОД ОТКЛЮЧЕН. Приложение всегда будет показывать этот экран при старте.
+        // CheckSignInfo();
     }
 
     private void Init() {
+        // Настройка вкладок
         TabHost tabHost = findViewById(R.id.tabHost);
         tabHost.setup();
 
@@ -49,6 +52,7 @@ public class SignActivity extends AppCompatActivity {
 
         tabHost.setCurrentTab(0);
 
+        // Привязка элементов по ID
         LoginTextView = findViewById(R.id.LoginTextView);
         PasswordTextView = findViewById(R.id.PasswordTextView);
         NewLoginTextView = findViewById(R.id.NewLoginTextView);
@@ -58,20 +62,7 @@ public class SignActivity extends AppCompatActivity {
         NewStateTextView = findViewById(R.id.NewStateTextView);
     }
 
-
-    private void CheckSignInfo() {
-        SharedPreferences sp = getSharedPreferences(Transform.APP_PREFERENCES, Context.MODE_PRIVATE);
-        String login = sp.getString(Transform.LOGIN, "");
-        String password = sp.getString(Transform.PASSWORD, "");
-
-        LoginTextView.setText(login);
-        PasswordTextView.setText(password);
-
-        if (!login.isEmpty() && !password.isEmpty()) {
-            SignIn();
-        }
-    }
-
+    // Метод проверки пустоты полей с анимацией
     private boolean EditTextNoNullWithAnimation(EditText animationTextView) {
         boolean NoNullText = !animationTextView.getText().toString().trim().isEmpty();
         Animation animation = AnimationUtils.loadAnimation(this, R.anim.error_edit);
@@ -81,8 +72,11 @@ public class SignActivity extends AppCompatActivity {
         return NoNullText;
     }
 
+    // ================= ЛОГИКА ВХОДА =================
+
+    // Вызывается из XML (android:onClick="SignIn")
     public void SignIn(View view) {
-        SignIn();
+        SignIn(); // Вызов основного метода со скобками
     }
 
     public void SignIn() {
@@ -96,6 +90,7 @@ public class SignActivity extends AppCompatActivity {
             myRef.addListenerForSingleValueEvent(new ValueEventListener() {
                 @Override
                 public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                    // Проверяем, есть ли такой логин и совпадает ли пароль
                     Object value = dataSnapshot.child(login).child(UserStaticInfo.PASSWORD).getValue();
                     if (value != null && value.toString().equals(password)) {
                         Object profileIdValue = dataSnapshot.child(login).child(UserStaticInfo.PROFILE_ID).getValue();
@@ -117,18 +112,24 @@ public class SignActivity extends AppCompatActivity {
         }
     }
 
+    // Переход на следующий экран после успешного входа
     private void goNext(String profileId, String login, String password) {
+        // Сохраняем данные в память телефона (на случай, если захотите включить автовход)
         Transform.saveUser(getSharedPreferences(Transform.APP_PREFERENCES, Context.MODE_PRIVATE), login, password);
+
+        // Запоминаем ID текущего пользователя глобально (для чатов)
         UserStaticInfo.profileId = profileId;
 
         Intent intent = new Intent(SignActivity.this, LoadedUserDataActivity.class);
         startActivity(intent);
-        finish();
+        finish(); // Закрываем экран входа
     }
 
     private void CantSignIn() {
         Toast.makeText(this, "Неверный логин или пароль", Toast.LENGTH_SHORT).show();
     }
+
+    // ================= ЛОГИКА РЕГИСТРАЦИИ =================
 
     private String getNewLogin() { return NewLoginTextView.getText().toString().trim(); }
     private String getNewPassword() { return NewPasswordTextView.getText().toString().trim(); }
@@ -136,7 +137,9 @@ public class SignActivity extends AppCompatActivity {
     private String getNewState() { return NewStateTextView.getText().toString().trim(); }
     private int getNewAge() { return Transform.parseIntOrDefault(NewAgeTextView.getText().toString().trim(), 0); }
 
+    // Вызывается из XML (android:onClick="SignUp")
     public void SignUp(View view) {
+        // Проверяем, что поля не пустые
         if (EditTextNoNullWithAnimation(NewLoginTextView) &
                 EditTextNoNullWithAnimation(NewPasswordTextView) &
                 EditTextNoNullWithAnimation(NewNameTextView) &
@@ -150,22 +153,26 @@ public class SignActivity extends AppCompatActivity {
             myRef.addListenerForSingleValueEvent(new ValueEventListener() {
                 @Override
                 public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                    // Если пароля для этого логина нет, значит логин свободен
                     if (!dataSnapshot.child(UserStaticInfo.PASSWORD).exists()) {
                         FirebaseDatabase database = FirebaseDatabase.getInstance();
                         String id = database.getReference(UserStaticInfo.USERS_PROFILE_INFO).push().getKey();
 
                         if (id != null) {
+                            // Сохраняем логин и пароль
                             database.getReference(UserStaticInfo.USERS_SIGN_IN_INFO).child(newLogin).child(UserStaticInfo.PASSWORD).setValue(getNewPassword());
                             database.getReference(UserStaticInfo.USERS_SIGN_IN_INFO).child(newLogin).child(UserStaticInfo.PROFILE_ID).setValue(id);
 
+                            // Сохраняем профиль пользователя
                             database.getReference(UserStaticInfo.USERS_PROFILE_INFO).child(id).child(UserStaticInfo.AGE).setValue(getNewAge());
                             database.getReference(UserStaticInfo.USERS_PROFILE_INFO).child(id).child(UserStaticInfo.NAME).setValue(getNewName());
                             database.getReference(UserStaticInfo.USERS_PROFILE_INFO).child(id).child(UserStaticInfo.STATE).setValue(getNewState());
 
+                            // Переходим на главный экран
                             goNext(id, newLogin, getNewPassword());
                         }
                     } else {
-                        Toast.makeText(SignActivity.this, R.string.UserExistMessage, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(SignActivity.this, "Пользователь с таким логином уже существует", Toast.LENGTH_SHORT).show();
                     }
                 }
 
